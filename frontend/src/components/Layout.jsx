@@ -1,0 +1,191 @@
+import React, { useContext, useState, useRef, useEffect } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { FiShoppingCart, FiMenu, FiX, FiUser, FiSettings } from 'react-icons/fi';
+import { FaFacebook, FaInstagram, FaTwitter, FaTiktok } from 'react-icons/fa';
+import { AuthContext } from '../context/AuthContext';
+import { CartContext } from '../context/CartContext';
+
+const Layout = () => {
+    const { user, logout } = useContext(AuthContext);
+    const { cartCount } = useContext(CartContext);
+    const navigate = useNavigate();
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+    const userMenuRef = useRef(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+                setIsUserMenuOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const activeStyle = ({ isActive }) =>
+        isActive ? "text-white font-bold" : "text-slate-400 hover:text-white transition-colors font-medium";
+
+    const handleLogout = () => {
+        setIsUserMenuOpen(false);
+        logout();
+        navigate('/logout');
+    };
+
+    const handleUserIconClick = () => {
+        if (!user) {
+            navigate('/login');
+        } else {
+            setIsUserMenuOpen(!isUserMenuOpen);
+        }
+    };
+
+    return (
+        <div className="flex flex-col min-h-screen bg-zinc-950 font-sans selection:bg-zinc-800 selection:text-white">
+            {/* Header */}
+            <header className="sticky top-0 z-50 bg-black border-b border-zinc-900 shadow-xl">
+                <div className="container mx-auto px-4 lg:px-8 h-20 flex items-center justify-between">
+                    {/* Logo */}
+                    <NavLink to="/" className="text-2xl md:text-3xl font-black tracking-tighter text-white">
+                        URBAN<span className="text-zinc-500">STYLE</span>
+                    </NavLink>
+
+                    {/* Desktop Nav */}
+                    <nav className="hidden md:flex items-center space-x-10 text-sm tracking-widest">
+                        <NavLink to="/" className={activeStyle}>HOME</NavLink>
+                        <NavLink to="/hombre" className={activeStyle}>HOMBRE</NavLink>
+                        <NavLink to="/mujer" className={activeStyle}>MUJER</NavLink>
+                    </nav>
+
+                    {/* Right actions */}
+                    <div className="hidden md:flex items-center space-x-6 text-white relative">
+                        <NavLink to="/carrito" className="relative hover:text-zinc-400 transition-colors">
+                            <FiShoppingCart size={22} />
+                            {cartCount > 0 && (
+                                <span className="absolute -top-2 -right-2 bg-white text-black text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+                                    {cartCount}
+                                </span>
+                            )}
+                        </NavLink>
+                        
+                        <div className="relative" ref={userMenuRef}>
+                            <button 
+                                onClick={handleUserIconClick}
+                                className="hover:text-zinc-400 transition-colors flex items-center"
+                            >
+                                <FiUser size={22} />
+                            </button>
+                            
+                            {/* User Dropdown */}
+                            {isUserMenuOpen && user && (
+                                <div className="absolute right-0 mt-6 w-56 bg-zinc-900 border border-zinc-800 rounded-lg shadow-2xl py-2 z-50">
+                                    <div className="px-4 py-3 border-b border-zinc-800">
+                                        <p className="text-sm font-semibold text-white truncate">{user.nombre}</p>
+                                        <p className="text-xs text-zinc-400 truncate">{user.email}</p>
+                                    </div>
+                                    <div className="py-2">
+                                        <button className="w-full text-left px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors">
+                                            Mi Cuenta
+                                        </button>
+                                        <button className="w-full text-left px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors">
+                                            Mis Pedidos
+                                        </button>
+                                    </div>
+                                    <div className="py-2 border-t border-zinc-800">
+                                        <button 
+                                            onClick={handleLogout} 
+                                            className="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-zinc-800 hover:text-red-400 transition-colors font-medium"
+                                        >
+                                            Cerrar Sesión
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <button className="hover:text-zinc-400 transition-colors">
+                            <FiSettings size={22} />
+                        </button>
+                    </div>
+
+                    {/* Mobile Menu Toggle */}
+                    <button className="md:hidden text-white hover:text-zinc-400 transition-colors" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+                        {isMobileMenuOpen ? <FiX size={28} /> : <FiMenu size={28} />}
+                    </button>
+                </div>
+
+                {/* Mobile Nav */}
+                {isMobileMenuOpen && (
+                    <div className="md:hidden bg-black border-t border-zinc-900">
+                        <div className="px-6 py-6 space-y-6 flex flex-col text-sm tracking-widest">
+                            <NavLink to="/" onClick={() => setIsMobileMenuOpen(false)} className={activeStyle}>HOME</NavLink>
+                            <NavLink to="/hombre" onClick={() => setIsMobileMenuOpen(false)} className={activeStyle}>HOMBRE</NavLink>
+                            <NavLink to="/mujer" onClick={() => setIsMobileMenuOpen(false)} className={activeStyle}>MUJER</NavLink>
+                            
+                            <NavLink to="/carrito" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center space-x-3 text-zinc-300 pt-4 border-t border-zinc-900">
+                                <FiShoppingCart size={20} />
+                                <span>CARRITO ({cartCount})</span>
+                            </NavLink>
+                            
+                            <div className="pt-6 border-t border-zinc-900">
+                                {user ? (
+                                    <div className="flex flex-col space-y-4">
+                                        <span className="text-white font-medium">HOLA, {user.nombre.toUpperCase()}</span>
+                                        <button className="text-left text-zinc-400 hover:text-white transition-colors">MI CUENTA</button>
+                                        <button className="text-left text-zinc-400 hover:text-white transition-colors">CONFIGURACIÓN</button>
+                                        <button onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }} className="text-left text-red-500 font-medium pt-2 hover:text-red-400 transition-colors">
+                                            CERRAR SESIÓN
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-col space-y-3">
+                                        <NavLink to="/login" onClick={() => setIsMobileMenuOpen(false)} className="text-zinc-300 font-medium flex items-center gap-3"><FiUser size={20}/> ENTRAR / REGISTRARSE</NavLink>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </header>
+
+            {/* Main Content */}
+            <main className="flex-grow bg-zinc-950 text-white flex flex-col">
+                <Outlet />
+            </main>
+
+            {/* Footer */}
+            <footer className="bg-black text-zinc-400 py-16 border-t border-zinc-900 mt-auto">
+                <div className="container mx-auto px-4 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-12">
+                    <div className="col-span-1 md:col-span-2">
+                        <h3 className="text-2xl font-black text-white tracking-tighter mb-4">URBAN<span className="text-zinc-500">STYLE</span></h3>
+                        <p className="text-sm leading-relaxed max-w-sm text-zinc-500">
+                            Tu identidad en cada prenda. Descubre el mejor streetwear diseñado para destacar sin importar a donde vayas.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 className="text-sm font-bold text-white mb-6 uppercase tracking-widest">Colecciones</h3>
+                        <ul className="space-y-4 text-sm">
+                            <li><NavLink to="/" className="hover:text-white transition-colors">Home</NavLink></li>
+                            <li><NavLink to="/hombre" className="hover:text-white transition-colors">Hombre</NavLink></li>
+                            <li><NavLink to="/mujer" className="hover:text-white transition-colors">Mujer</NavLink></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 className="text-sm font-bold text-white mb-6 uppercase tracking-widest">Síguenos</h3>
+                        <div className="flex space-x-6">
+                            <a href="#" className="text-zinc-500 hover:text-white transition-colors transform hover:scale-110"><FaFacebook size={22} /></a>
+                            <a href="#" className="text-zinc-500 hover:text-white transition-colors transform hover:scale-110"><FaInstagram size={22} /></a>
+                            <a href="#" className="text-zinc-500 hover:text-white transition-colors transform hover:scale-110"><FaTwitter size={22} /></a>
+                            <a href="#" className="text-zinc-500 hover:text-white transition-colors transform hover:scale-110"><FaTiktok size={22} /></a>
+                        </div>
+                    </div>
+                </div>
+                <div className="container mx-auto px-4 lg:px-8 mt-16 pt-8 border-t border-zinc-900 text-center text-[10px] text-zinc-600 tracking-[0.2em] uppercase">
+                    &copy; {new Date().getFullYear()} Urban Style. Todos los derechos reservados.
+                </div>
+            </footer>
+        </div>
+    );
+};
+
+export default Layout;
