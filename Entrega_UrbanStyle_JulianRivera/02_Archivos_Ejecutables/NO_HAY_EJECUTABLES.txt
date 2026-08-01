@@ -1,1 +1,0 @@
-﻿El proyecto se ejecuta con Node.js y Vite (npm run dev) y no genera binarios ejecutables standalone (como .jar o .exe).
