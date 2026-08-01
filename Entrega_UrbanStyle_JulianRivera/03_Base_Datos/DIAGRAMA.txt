@@ -1,0 +1,35 @@
+﻿Diagrama de Base de Datos - Urban Style
+
+TABLAS:
+1. usuarios
+   - id (PK)
+   - nombre
+   - email (UNIQUE)
+   - password
+   - rol
+
+2. categorias
+   - id (PK)
+   - nombre
+
+3. productos
+   - id (PK)
+   - nombre
+   - descripcion
+   - precio
+   - imagen_url
+   - categoria_id (FK -> categorias.id)
+
+4. carrito
+   - id (PK)
+   - usuario_id (FK -> usuarios.id)
+   - producto_id (FK -> productos.id)
+   - cantidad
+
+5. pedidos
+   - id (PK)
+   - usuario_id (FK -> usuarios.id)
+   - total
+   - direccion_envio
+   - estado
+   - fecha

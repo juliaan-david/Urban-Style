@@ -1,0 +1,8 @@
+﻿Instrucciones de Base de Datos (SQLite):
+1. El archivo 'urban_style.db' contiene la base de datos completa con tablas y datos.
+2. Para usarla en el proyecto, asegúrese de que el archivo esté en la carpeta 'database/'.
+3. Si desea recrear la base de datos, puede ejecutar 'schema.sql' en su cliente SQLite.
+
+Credenciales de prueba:
+Usuario: admin@ejemplo.com (o el que se cree por UI)
+Pass: admin123
