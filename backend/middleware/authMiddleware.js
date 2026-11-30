@@ -21,4 +21,26 @@ const verifyToken = (req, res, next) => {
     });
 };
 
+const verifyStaff = (req, res, next) => {
+    verifyToken(req, res, () => {
+        if (req.user && (req.user.rol === 'admin' || req.user.rol === 'auxiliar')) {
+            return next();
+        }
+        return res.status(403).json({ error: 'Acceso restringido: Se requieren permisos de Administrador o Auxiliar' });
+    });
+};
+
+const verifyAdmin = (req, res, next) => {
+    verifyToken(req, res, () => {
+        if (req.user && req.user.rol === 'admin') {
+            return next();
+        }
+        return res.status(403).json({ error: 'Acceso restringido: Se requieren permisos de Administrador' });
+    });
+};
+
+verifyToken.verifyToken = verifyToken;
+verifyToken.verifyStaff = verifyStaff;
+verifyToken.verifyAdmin = verifyAdmin;
+
 module.exports = verifyToken;

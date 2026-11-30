@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }) => {
       setUser(user);
       return { success: true };
     } catch (error) {
-      return { success: false, error: error.response?.data?.message || 'Error al iniciar sesión' };
+      return { success: false, error: error.response?.data?.error || error.response?.data?.message || 'Error al iniciar sesión' };
     }
   };
 
@@ -38,7 +38,7 @@ export const AuthProvider = ({ children }) => {
       await api.post('/auth/register', { nombre, email, password });
       return { success: true };
     } catch (error) {
-      return { success: false, error: error.response?.data?.message || 'Error al registrarse' };
+      return { success: false, error: error.response?.data?.error || error.response?.data?.message || 'Error al registrarse' };
     }
   };
 

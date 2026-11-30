@@ -5,6 +5,20 @@ const authMiddleware = require('../middleware/authMiddleware');
 
 router.use(authMiddleware);
 
+// GET orders for a user
+router.get('/:userId', (req, res) => {
+    const { userId } = req.params;
+    if (parseInt(userId) !== req.user.id) {
+        return res.status(403).json({ error: 'Forbidden' });
+    }
+    const sql = `SELECT * FROM pedidos WHERE usuario_id = ? ORDER BY fecha DESC`;
+    db.all(sql, [userId], (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(rows);
+    });
+});
+
+// POST create order
 router.post('/', (req, res) => {
     const { usuario_id, total, direccion_envio } = req.body;
     

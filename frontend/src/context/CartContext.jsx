@@ -40,16 +40,22 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  const addToCart = async (usuario_id, producto_id, cantidad) => {
+  const addToCart = async (producto_id, cantidad) => {
+    if (!user) {
+      console.warn('User must be logged in to add to cart');
+      return;
+    }
     try {
-      await api.post('/cart', { usuario_id, producto_id, cantidad });
-      fetchCart(usuario_id);
+      await api.post('/cart', { usuario_id: user.id, producto_id, cantidad });
+      fetchCart(user.id);
     } catch (error) {
       console.error('Error adding to cart:', error);
     }
   };
 
   const updateQuantity = async (itemId, cantidad) => {
+    if (!user) return;
+    if (cantidad < 1) return;
     try {
       await api.put(`/cart/${itemId}`, { cantidad });
       fetchCart(user.id);
@@ -59,6 +65,7 @@ export const CartProvider = ({ children }) => {
   };
 
   const removeFromCart = async (itemId) => {
+    if (!user) return;
     try {
       await api.delete(`/cart/${itemId}`);
       fetchCart(user.id);

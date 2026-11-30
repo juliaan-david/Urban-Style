@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS productos (
     precio REAL NOT NULL,
     imagen_url TEXT NOT NULL,
     categoria_id INTEGER,
+    stock INTEGER DEFAULT 15,
+    activo INTEGER DEFAULT 1,
     FOREIGN KEY(categoria_id) REFERENCES categorias(id)
 );
 
